@@ -1,5 +1,7 @@
 # Pet Recast · 宠物换角
 
+[打开网站](https://pet-recast-20261127.jamesbonds520.chatgpt.site) · [下载完整代码包](https://github.com/Jameslovecs/pet-recast/releases/download/v0.1.0/pet-recast-code.zip)
+
 上传视频 A，上传照片或视频 B，在浏览器内调整位置、大小、移动起终点和背景去色，导出合成短片。
 
 **当前版本是可运行的本地手动合成网站，不是 AI 自然换宠。** 不自动移除 A 的宠物、不迁移其骨骼动作、不补全遮挡背景。真实模型调用数为 0。网站明确展示这些限制。

@@ -13,4 +13,12 @@
 
 AI 自然替换尚未接入，付费/模型调用为 0。没有证明真实宠物身份、原片动作、遮挡、毛发或光影保持。没有测试真实手机、Safari 或所有编码格式。当前输出无声；本地合成不会智能擦除原宠物。详见 README。
 
-公开地址与最终线上验证将在发布完成后写入本文件。
+## 公开交付
+
+- 网站：https://pet-recast-20261127.jamesbonds520.chatgpt.site
+- GitHub：https://github.com/Jameslovecs/pet-recast
+- 在未登录的全新 Chrome 上下文中，通过公开 HTTPS 入口完成同样的 25 项端到端检查，实际上传自制视频/图片、生成、下载并播放；390px 视口无横向溢出。
+- 测试清单：`verification/public-e2e.json`、`verification/local-e2e.json`。没有用私人文件测试。
+- 独立源码包在 GitHub Releases 的 v0.1.0 中交付，包含代码、中文说明、截图和实际导出视频。
+
+给父 Dot：请在私人消息中交付上述链接与真实生成状态；公开的只有网站代码与合成示例，没有用户素材。

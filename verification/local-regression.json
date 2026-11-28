@@ -1,0 +1,12 @@
+{
+  "base": "http://127.0.0.1:8765/",
+  "checks": [
+    "cancel during initial seek unlocks and yields no output",
+    "uploaded B changes decoded output pixels (not passthrough)",
+    "oversized input rejected",
+    "no uncaught errors in regression checks"
+  ],
+  "errors": [],
+  "pixelChangeFraction": 0.6918229166666666,
+  "date": "2026-11-28T02:00:51.881Z"
+}

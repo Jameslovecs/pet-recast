@@ -21,6 +21,7 @@ const state = {
   epoch: 0,
   loadA: 0,
   loadB: 0,
+  loading: 0,
 };
 let recording = null,
   stream = null,
@@ -81,7 +82,7 @@ function ready() {
   return state.demo || !!(state.a && state.b);
 }
 function update() {
-  $("generate").disabled = !ready() || state.busy;
+  $("generate").disabled = !ready() || state.busy || state.loading > 0;
   $("play").disabled = !ready() || state.busy;
   $("timeline").disabled = !ready() || state.busy;
   $("timeline").max = state.duration;
@@ -122,6 +123,8 @@ async function loadFile(file, which) {
   report("");
   const tag = ++state[which === "a" ? "loadA" : "loadB"];
   const epoch = state.epoch;
+  state.loading++;
+  update();
   let media;
   try {
     if (file.size > 50 * 1024 * 1024)
@@ -190,7 +193,10 @@ async function loadFile(file, which) {
     render();
   } catch (e) {
     release(media);
-    report(e.message);
+    if (epoch === state.epoch) report(e.message);
+  } finally {
+    state.loading--;
+    update();
   }
 }
 for (const which of ["a", "b"]) {
@@ -612,7 +618,7 @@ function supportedType() {
 }
 $("generate").onclick = async () => {
   report("");
-  if (!ready() || state.busy) return;
+  if (!ready() || state.busy || state.loading > 0) return;
   const type = supportedType();
   if (!type || !canvas.captureStream) {
     report("这个浏览器不支持视频导出，请使用最新版 Chrome 或 Edge。");
@@ -625,8 +631,17 @@ $("generate").onclick = async () => {
   let cancelled = false;
   let raf = 0;
   let timer;
+  $("cancel").onclick = () => {
+    cancelled = true;
+    exporting = false;
+    if (recording?.state === "recording") recording.stop();
+  };
   try {
     await Promise.all([seek(state.a, 0), seek(state.b, 0)]);
+    if (cancelled) {
+      $("statusTitle").textContent = "已取消，可以重新生成";
+      return;
+    }
     state.time = 0;
     render();
     stream = canvas.captureStream(30);
@@ -643,11 +658,6 @@ $("generate").onclick = async () => {
       recording.onerror = () =>
         reject(new Error("视频编码失败，请降低素材分辨率后重试。"));
     });
-    $("cancel").onclick = () => {
-      cancelled = true;
-      exporting = false;
-      if (recording?.state === "recording") recording.stop();
-    };
     $("statusTitle").textContent = "正在逐帧合成…";
     $("statusText").textContent =
       "请保持此页面在前台；导出约需一个视频的时长。";
