@@ -1,0 +1,12 @@
+{
+  "base": "https://pet-recast-20261127.jamesbonds520.chatgpt.site/",
+  "checks": [
+    "cancel during initial seek unlocks and yields no output",
+    "uploaded B changes decoded output pixels (not passthrough)",
+    "oversized input rejected",
+    "no uncaught errors in regression checks"
+  ],
+  "errors": [],
+  "pixelChangeFraction": 0.6917013888888889,
+  "date": "2026-11-28T02:02:13.159Z"
+}

@@ -50,6 +50,7 @@ npm ci
 npm run check
 # 另一个终端保持 python3 server.py 运行
 npm test
+node tests/regression.mjs
 ```
 
 测试使用系统安装的 Google Chrome，通过实际页面入口点击、上传、生成、下载和播放，不调用模型。测试自制素材、报告、截图、视频写入忽略的 `artifacts/`。`TEST_URL=https://…/ npm test` 可对部署入口重跑。
