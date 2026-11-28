@@ -3,293 +3,204 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#111816" />
+    <title>Pet Recast · 本机宠物分割替换</title>
     <meta
       name="description"
-      content="Pet Recast 宠物换角：在浏览器里用照片或视频合成宠物短片，素材留在你的设备。"
+      content="本机运行宠物分割和视频替换实验，先检查抠图和第一帧，不上传素材。"
     />
-    <title>Pet Recast · 宠物换角</title>
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <header>
       <a class="brand" href="./"
-        ><span class="logo">p<span>r</span></span
-        >pet recast<span class="brand-cn">宠物换角</span></a
-      >
-      <div class="header-right">
-        <span class="privacy">◉ 素材仅在本机</span><a href="#how">使用说明</a>
-      </div>
+        ><span class="logo">pr</span>pet recast<span class="brand-cn"
+          >本机实验室</span
+        ></a
+      ><span class="privacy">素材不离开你的 Mac</span>
     </header>
     <main>
       <section class="intro">
         <div>
-          <div class="eyebrow">
-            <span></span> A NEW FACE. THE SAME LITTLE STORY.
-          </div>
-          <h1>同一个镜头，<br />换成<span>你的主角。</span></h1>
+          <div class="eyebrow">LOCAL PET REPLACEMENT · 实验版</div>
+          <h1>先抠出主角，<br />再检查<span>替换效果。</span></h1>
           <p>
-            放入视频 A，再放入照片或视频 B。<br
-              class="mobile-break"
-            />调整位置，预览，带走属于它的短片。
+            视频 A + 照片或视频 B。自动分割宠物、修补原区域、跟随位置合成。<br />这是本机二维替换，不会把睡姿生成坐姿，也不会重建新动作。
           </p>
         </div>
-        <div class="intro-note">
-          <span class="small-label">YOUR LITTLE FILM STUDIO</span>
-          <div class="pet-icons">🐕 <span>✦</span> 🐈</div>
-          <p>狗狗、猫咪、仓鼠<br />一个小小的换角实验室</p>
-        </div>
       </section>
-      <section class="mode-strip">
-        <div>
-          <span class="mode-tag">免费 · 本地合成</span
-          ><span>可导出真实合成视频；需要手动放置 B，不会自动迁移动作。</span>
-        </div>
-        <button id="aiInfo" class="text-button">
-          AI 自然替换尚未接入 <span>ⓘ</span>
-        </button>
-      </section>
-      <section class="studio" aria-label="视频合成工作台">
-        <aside class="inputs">
-          <div class="panel-title">
-            <h2>准备素材</h2>
-            <button id="demo" class="text-button">试试示例 ✦</button>
-          </div>
-          <div class="upload-group">
-            <div class="field-heading">
-              <span class="letter">A</span>
-              <div>
-                <h3>原始视频</h3>
-                <p>保留这个镜头与场景</p>
-              </div>
-            </div>
-            <label class="dropzone" id="dropA"
-              ><input
-                id="fileA"
-                type="file"
-                accept="video/mp4,video/webm,video/quicktime"
-              /><span class="upload-icon">＋</span
-              ><strong>选择或拖入视频</strong
-              ><span>MP4 / WebM / MOV · 3–8 秒 · ≤ 50 MB</span></label
-            >
-            <div id="infoA" class="file-info" hidden></div>
-          </div>
-          <div class="upload-group">
-            <div class="field-heading">
-              <span class="letter letter-b">B</span>
-              <div>
-                <h3>新主角</h3>
-                <p>一张照片，或者一段视频</p>
-              </div>
-            </div>
-            <label class="dropzone" id="dropB"
-              ><input
-                id="fileB"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
-              /><span class="upload-icon">▧</span><strong>选择照片或视频</strong
-              ><span>推荐透明 PNG 或纯色背景 · ≤ 50 MB</span></label
-            >
-            <div id="infoB" class="file-info" hidden></div>
-          </div>
-          <label class="select-label" for="species"
-            >主角种类<select id="species">
-              <option value="dog">狗狗</option>
-              <option value="cat">猫咪</option>
-              <option value="hamster">仓鼠</option>
-            </select></label
+      <div id="engine" class="engine-panel">
+        <strong id="engineTitle">正在检查本机引擎…</strong>
+        <p id="engineText">不会连接第三方生成服务。</p>
+        <div id="install" hidden>
+          <a
+            class="primary"
+            href="https://github.com/Jameslovecs/pet-recast/releases/latest"
+            >下载本机版</a
           >
-          <p class="input-note">
-            请使用同物种素材。本工具面向宠物，不用于真人身份替换。
+          <p>
+            解压后双击
+            <code>start-local.command</code>。首次安装需联网下载免费依赖及约 176
+            MB 模型，之后处理无需联网。打开
+            <a href="http://127.0.0.1:8765/">本机工作台</a>。
           </p>
-          <button id="reset" class="secondary full">清空工作台</button>
+        </div>
+      </div>
+      <section class="studio local-studio">
+        <aside class="inputs">
+          <h2>准备 A 和 B</h2>
+          <p class="input-note">
+            单只宠物、固定镜头，尽量选择相近姿势与拍摄角度。
+          </p>
+          <div class="field-heading">
+            <span class="letter">A</span>
+            <h3>原始视频 · 3–8 秒</h3>
+          </div>
+          <label class="dropzone" id="dropA"
+            ><input id="fileA" type="file" accept="video/*" /><strong
+              >选择或拖入视频 A</strong
+            ><span>MP4 / MOV / WebM · ≤ 50 MB</span></label
+          >
+          <div id="infoA" class="file-info" hidden></div>
+          <div class="field-heading">
+            <span class="letter letter-b">B</span>
+            <h3>你的宠物 · 照片或视频</h3>
+          </div>
+          <label class="dropzone" id="dropB"
+            ><input
+              id="fileB"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,video/*"
+            /><strong>选择或拖入素材 B</strong
+            ><span>普通照片也会自动抠图 · ≤ 50 MB</span></label
+          >
+          <div id="infoB" class="file-info" hidden></div>
+          <button id="analyze" class="primary full" disabled>
+            先分析宠物与第一帧</button
+          ><button id="reset" class="secondary full">清空并删除本机任务</button>
+          <p class="input-note">
+            仅用于宠物。不做真人身份替换。自动分割并不具备可靠物种识别，请自己确认素材。
+          </p>
         </aside>
         <div class="workspace">
           <div class="workspace-top">
+            <h2>素材预览</h2>
+            <span class="chip">原片不会被覆盖</span>
+          </div>
+          <div class="source-grid">
             <div>
-              <span class="small-label">PREVIEW</span>
-              <h2>让新主角入镜</h2>
+              <span class="compare-label">A / 原始视频</span
+              ><video id="sourceVideo" controls playsinline></video>
+              <p id="emptyA" class="empty-media">选择一个简单的宠物镜头</p>
             </div>
-            <span id="clipMeta" class="chip">等待素材</span>
-          </div>
-          <div class="canvas-wrap" id="canvasWrap">
-            <canvas
-              id="preview"
-              width="960"
-              height="540"
-              aria-label="合成预览，点击设置新主角位置"
-            ></canvas>
-            <div class="preview-badge" id="previewBadge">原创合成示意</div>
-            <div class="canvas-hint" id="canvasHint">
-              添加 A 和 B，开始你的短片
-            </div>
-          </div>
-          <div class="transport">
-            <button
-              id="play"
-              class="icon-button"
-              aria-label="播放预览"
-              disabled
-            >
-              ▶</button
-            ><input
-              id="timeline"
-              type="range"
-              min="0"
-              max="6"
-              step="0.01"
-              value="0"
-              aria-label="预览时间"
-              disabled
-            /><span id="timeLabel">00:00 / 00:06</span>
-          </div>
-          <div class="edit-controls" id="editControls">
-            <div class="controls-heading">
-              <h3>放置新主角</h3>
-              <span>在画面中点击或拖动，设置位置</span>
-            </div>
-            <div class="control-grid">
-              <label
-                >大小 <output id="sizeValue">32%</output
-                ><input
-                  id="size"
-                  type="range"
-                  min="10"
-                  max="90"
-                  value="32" /></label
-              ><label
-                >边缘
-                <select id="mask">
-                  <option value="none">完整素材 / 透明 PNG</option>
-                  <option value="ellipse">椭圆裁切</option>
-                  <option value="chroma">移除背景色</option>
-                </select></label
-              ><label
-                >背景颜色<input
-                  id="keyColor"
-                  type="color"
-                  value="#ffffff"
-                  aria-label="要移除的背景颜色" /></label
-              ><label
-                >去色强度 <output id="thresholdValue">45</output
-                ><input
-                  id="threshold"
-                  type="range"
-                  min="5"
-                  max="200"
-                  value="45"
-              /></label>
-            </div>
-            <div class="position-row">
-              <div class="segmented">
-                <button id="startPos" class="active">起点位置</button
-                ><button id="endPos">终点位置</button>
-              </div>
-              <button id="samePos" class="text-button">固定位置</button
-              ><label class="flip-label"
-                ><input id="flip" type="checkbox" /> 镜像 B</label
-              >
-            </div>
-            <p class="fine-print">
-              本地模式把 B 合成到 A
-              上；不会修复被遮挡的背景或自动移除原宠物。视频 B
-              保留自己的动作，短于 A 时循环。导出为无声视频。
-            </p>
-          </div>
-          <div id="error" class="error" role="alert" hidden></div>
-          <div class="generation">
             <div>
-              <strong id="statusTitle">准备好，就让它入镜</strong>
-              <p id="statusText">
-                全部处理在浏览器完成，不上传素材、不消耗积分。
+              <span class="compare-label">B / 参考素材</span
+              ><img id="referenceImage" alt="参考宠物" hidden /><video
+                id="referenceVideo"
+                controls
+                playsinline
+                hidden
+              ></video>
+              <p id="emptyB" class="empty-media">
+                选择完整可见、姿势接近的宠物
               </p>
             </div>
-            <button id="generate" class="primary" disabled>
-              生成合成视频 <span>✦</span></button
-            ><button id="cancel" class="secondary" hidden>取消</button>
           </div>
-          <progress
-            id="progress"
-            max="100"
-            value="0"
-            hidden
-            aria-label="视频导出进度"
-          ></progress>
+          <div id="error" class="error" role="alert" hidden></div>
+          <div class="generation" aria-live="polite">
+            <div>
+              <strong id="statusTitle">先检查效果，再花时间导出</strong>
+              <p id="statusText">
+                分析后会显示 A 的分割范围、B 的透明抠图与第一帧结果。
+              </p>
+            </div>
+            <button id="cancel" class="secondary" hidden>取消处理</button>
+          </div>
+          <progress id="progress" max="100" value="0" hidden></progress>
+          <section id="review" hidden>
+            <h2>请先检查这三张图</h2>
+            <div class="review-grid">
+              <figure>
+                <img id="maskImage" alt="A 中识别的宠物区域" />
+                <figcaption>A：绿色区域会被移除</figcaption>
+              </figure>
+              <figure>
+                <img id="cutoutImage" class="checkerboard" alt="B 的透明抠图" />
+                <figcaption>B：照片背景已去除</figcaption>
+              </figure>
+              <figure>
+                <img id="previewImage" alt="第一帧替换预览" />
+                <figcaption>第一帧：决定是否继续</figcaption>
+              </figure>
+            </div>
+            <div id="warnings" class="warnings"></div>
+            <label class="review-consent"
+              ><input
+                type="checkbox"
+                id="accept"
+              />我已检查预览，接受二维替换和背景修补的限制</label
+            ><button id="render" class="primary full" disabled>
+              按这个效果处理整段视频
+            </button>
+            <p class="fine-print">
+              不满意就清空重选，建议 B 与 A
+              的姿势接近。此模型不会生成新姿势，也不会消除复杂背景的修补痕迹。
+            </p>
+          </section>
         </div>
       </section>
       <section id="result" class="result" hidden>
         <div class="result-heading">
           <div>
-            <div class="eyebrow">READY FOR ITS CLOSE-UP</div>
-            <h2>你的短片，准备好了。</h2>
-            <p>本地合成结果 · 非 AI 生成 · 无声</p>
+            <h2>本机处理结果</h2>
+            <p>分割与位置跟随 · 非生成式动作迁移</p>
           </div>
-          <a id="download" class="primary" download="pet-recast.webm"
-            >下载视频 ↓</a
+          <a id="download" class="primary" download="pet-recast-local.mp4"
+            >下载 MP4</a
           >
         </div>
         <div class="compare-grid">
           <div>
-            <span class="compare-label">A / 原始镜头</span
-            ><video id="originalResult" controls playsinline muted></video
-            ><canvas id="originalDemo" width="960" height="540" hidden></canvas>
+            <span class="compare-label">原始视频</span
+            ><video id="originalResult" controls playsinline></video>
           </div>
           <div>
-            <span class="compare-label accent">A + B / 合成结果</span
+            <span class="compare-label">本机替换结果</span
             ><video id="output" controls playsinline></video>
           </div>
         </div>
-        <p class="fine-print">
-          两个播放器可独立检查。示例模式左侧为原始场景静帧；右侧为实际导出的视频。
-        </p>
       </section>
-      <section id="how" class="how">
+      <section class="how">
         <div>
-          <span class="small-label">SMALL INPUTS, NEW STORIES</span>
-          <h2>三步，给故事换个主角。</h2>
+          <span class="small-label">WHAT THIS CAN ACTUALLY DO</span>
+          <h2>能力边界，先说清楚。</h2>
         </div>
         <article>
-          <span>A</span>
-          <h3>选一个简单镜头</h3>
-          <p>固定机位、单只宠物、3–8 秒。背景越简单，越容易做好合成。</p>
-        </article>
-        <article>
-          <span>B</span>
-          <h3>带上你的宠物</h3>
+          <h3>真正的本地分割</h3>
           <p>
-            透明 PNG 效果最好；纯色背景可以去色。也支持用视频 B
-            保留新主角自己的动作。
+            U²-Net 在本机移除 B 的背景，识别 A
+            的前景，再用光流跟随位置。不会再把整张矩形照片盖在视频上。
           </p>
         </article>
         <article>
-          <span>✦</span>
-          <h3>调整，然后导出</h3>
+          <h3>背景修补会有痕迹</h3>
           <p>
-            拖动位置、调节大小、设置移动起终点。预览满意后，导出一个真正的视频文件。
+            原宠物区域用邻近像素填补。复杂地板、家具或大范围遮挡可能出现涂抹，无法保证背景自然。
+          </p>
+        </article>
+        <article>
+          <h3>不能重建动作</h3>
+          <p>
+            照片 B 仍是静态姿势；视频 B
+            使用自己的动作。睡着的猫不能因此变成坐着的猫。需要姿态相近的素材。
           </p>
         </article>
       </section>
       <footer>
-        <span
-          >pet recast
-          <span class="footer-dot">✦</span> 小小主角，大大故事。</span
-        ><span>本地处理 · 无账号 · 无付费调用</span>
+        <span>本机处理 · 无付费 API · 文件只存本机任务目录</span
+        ><span>清空会删除任务；启动时清理超过 24 小时的任务</span>
       </footer>
     </main>
-    <dialog id="aiDialog">
-      <button id="closeDialog" class="dialog-close" aria-label="关闭">×</button
-      ><span class="mode-tag">能力说明</span>
-      <h2>自然换宠，需要视频编辑模型。</h2>
-      <p>
-        当前版本是免费的本地合成工具，能把你上传的 B 放入 A 并导出，但无法自动把
-        A 的动作迁移给 B，或自然补全遮挡和光影。
-      </p>
-      <p>
-        模型接口已单独预留。接入前还需要模型凭证、费用授权和素材外发同意；当前没有模型调用，也不会把你的文件发给第三方。
-      </p>
-      <button id="ackDialog" class="primary full">明白，继续本地合成</button>
-    </dialog>
     <script type="module" src="app.js"></script>
   </body>
 </html>
