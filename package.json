@@ -1,0 +1,17 @@
+{
+  "name": "pet-recast",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 server.py",
+    "test": "node tests/e2e.mjs",
+    "check": "node --check dist/app.js && node --check dist/provider.js"
+  },
+  "devDependencies": {
+    "@fix-webm-duration/fix": "^1.0.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.58.0",
+    "prettier": "^3.10.1"
+  }
+}
